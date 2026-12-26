@@ -5,22 +5,24 @@ import { getEvent } from './services/eventService';
 
 function App() {
   const [event, setEvent] = useState<EventView | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string| null>(null);
+  const [loading, setLoading] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
+  const [eventId, setEventId] = useState(1);
 
   useEffect(() => {
     const controller = new AbortController();  // Suppose a user opens the Event Details page and leaves before the API responds. should cancel the pending request because its result is no longer needed.
 
     async function loadEvent() {
       try {
-        const data = await getEvent(1, controller.signal);
+        const data = await getEvent(eventId, controller.signal);
   
         if (!controller.signal.aborted) {
           setEvent(data);
         }
-      } catch {
+      } catch(err) {
         if (!controller.signal.aborted) {
-          setError("Failed to load event");
+          setError(err instanceof Error ? err.message : "Failed to load event");
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -34,24 +36,58 @@ function App() {
     return () => {
       controller.abort();
     }
-  }, [])
+  }, [eventId, retryCount])
 
-  if (loading) {
-    return <p>Loading event...</p>
+  const handleRetry = () => {
+    setLoading(true);
+    setError(null);
+    setRetryCount(prev => prev + 1);
   }
-  
-  if (error) {
-    return <p>{error}</p>
-  }
-  
-  if (!event) {
-    return <p>Event not found</p>
+
+  const handleEventChange = (id: number) => {
+    if(id === eventId) return;
+
+    setLoading(true);
+    setError(null);
+    setEvent(null);
+    setEventId(id);
   }
   
   return (
     <main>
-      <h1>{event.title}</h1>
-      <p>Capacity: {event.capacity}</p>
+      <h1>SeatHold</h1>
+  
+      <button onClick={() => handleEventChange(0)}>
+        Event 0
+      </button>
+  
+      <button onClick={() => handleEventChange(1)}>
+        Event 1
+      </button>
+  
+      <button onClick={() => handleEventChange(999)}>
+        Event 999
+      </button>
+  
+      <hr />
+  
+      {loading && <p>Loading event...</p>}
+  
+      {error && (
+        <div>
+          <p>{error}</p>
+          <button onClick={handleRetry}>
+            Retry
+          </button>
+        </div>
+      )}
+  
+      {!loading && !error && event && (
+        <div>
+          <h2>{event.title}</h2>
+          <p>Capacity: {event.capacity}</p>
+        </div>
+      )}
     </main>
   )
 }

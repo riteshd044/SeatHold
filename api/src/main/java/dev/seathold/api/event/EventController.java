@@ -10,7 +10,7 @@ public class EventController {
     private final EventService eventService;
 
     public EventController(EventService eventService){
-        System.out.println("Event Controller Constructor is called so Event Service obj is also created with AutoWired");
+        System.out.println("Event Controller Constructor is called so Event Service obj is also created with Dependency Injection");
         this.eventService = eventService;
     }
 

@@ -1,17 +1,21 @@
-import type { EventView } from '../types/event';
+import type { EventView } from '../types/event'
 
 export async function getEvent(
   id: number,
   signal?: AbortSignal
-): Promise<EventView> {
+): Promise<EventView> {  //	Returns an event object if successful
 
   const response = await fetch(`/api/events/${id}`, {
-    signal,
-  });
+    signal
+  })
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch event: ${response.status}`);
+    const error = await response.json().catch(() => null);
+
+    throw new Error(
+      error?.message ?? `Request failed: ${response.status}` /* ?? provides a fallback if the message is null or undefined. */
+    )
   }
 
-  return response.json();
+  return response.json();  // 	Reads and parses the JSON body into eventview object
 }
