@@ -12,7 +12,7 @@ public class EventService {
     public EventView find(long id){
         if(id <= 0){
             throw new InvalidEventIdException(
-                    "Event ID must be Postive"
+                    "Event ID must be positive"
             );
         }
         if(id != 1) {
